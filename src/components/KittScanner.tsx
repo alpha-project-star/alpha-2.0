@@ -24,12 +24,14 @@ export function KittScanner({
   className = "",
   height = 18,
   curved = false,
+  mirrorY = false,
 }: {
   state?: KittState;
   bars?: number;
   className?: string;
   height?: number;
   curved?: boolean;
+  mirrorY?: boolean;
 }) {
   const [talking, setTalking] = useState(false);
   const [alerting, setAlerting] = useState(false);
@@ -142,7 +144,11 @@ export function KittScanner({
         role="presentation"
         viewBox="0 0 300 160"
         className={`kitt-arc ${effective === "alert" ? "kitt-alert" : ""} ${effective === "off" ? "kitt-off" : ""} ${className}`}
-        style={{ height, "--kitt-dur": `${dur}ms` } as unknown as React.CSSProperties}
+        style={{
+          height,
+          "--kitt-dur": `${dur}ms`,
+          transform: mirrorY ? "scaleY(-1)" : undefined,
+        } as unknown as React.CSSProperties}
         preserveAspectRatio="none"
       >
         <path className="kitt-arc-frame" d={railL} />

@@ -479,20 +479,12 @@
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
-.kitt-arc-segment-end {
-  fill: #0047FF;
-  stroke: #0047FF;
-  stroke-width: 1.5;
-  filter: drop-shadow(0 0 6px #0047FF) drop-shadow(0 0 12px #0047FF);
-  animation: kitt-end-pulse var(--kitt-dur, 2600ms) ease-in-out infinite alternate;
-}
 .kitt-arc-gap {
   fill: #000000;
-  stroke: #0047FF;
+  stroke: #0047ff;
   stroke-width: 1.5;
-  filter: drop-shadow(0 0 4px #0047FF);
+  filter: drop-shadow(0 0 4px #0047ff);
 }
-.kitt-arc.kitt-off .kitt-arc-segment-end,
 .kitt-arc.kitt-off .kitt-arc-segment {
   opacity: 0.2;
   filter: none;
@@ -503,11 +495,6 @@
 .kitt-arc.kitt-off .kitt-arc-gap {
   opacity: 0.2;
   filter: none;
-}
-.kitt-arc.kitt-alert .kitt-arc-segment-end {
-  fill: oklch(0.88 0.22 58);
-  stroke: oklch(0.88 0.22 58);
-  filter: drop-shadow(0 0 7px oklch(0.85 0.22 55 / 0.95));
 }
 .kitt-arc.kitt-alert .kitt-arc-gap {
   stroke: oklch(0.88 0.22 58);
@@ -533,11 +520,11 @@
     filter: none;
   }
   50% {
-    fill: #0047FF;
-    stroke: #0047FF;
+    fill: #0047ff;
+    stroke: #0047ff;
     stroke-width: 1.2;
     opacity: 1;
-    filter: drop-shadow(0 0 6px #0047FF) drop-shadow(0 0 10px #0047FF);
+    filter: drop-shadow(0 0 6px #0047ff) drop-shadow(0 0 10px #0047ff);
   }
   64% {
     fill: #000000;
@@ -578,17 +565,6 @@
     filter: none;
   }
 }
-@keyframes kitt-end-pulse {
-  0% {
-    filter: drop-shadow(0 0 5px #0047FF) drop-shadow(0 0 10px #0047FF);
-    opacity: 0.9;
-  }
-  100% {
-    filter: drop-shadow(0 0 8px #0047FF) drop-shadow(0 0 16px #0047FF);
-    opacity: 1;
-  }
-}
-
 /* -------------------------------------------------------------------------
  * Cyber-Lens Eye — brushed silver bezel + dark groove.
  * ------------------------------------------------------------------------- */
@@ -711,6 +687,391 @@
   will-change: transform, opacity;
 }
 
+/* Calmer rings and subtle stars are scoped to the mobile Orb only. */
+.alpha-ripple-soft {
+  border-color: oklch(0.78 0.3 258 / 0.34);
+  box-shadow:
+    0 0 24px oklch(0.72 0.3 258 / 0.18),
+    inset 0 0 16px oklch(0.7 0.3 258 / 0.12);
+  animation-name: alpha-ripple-soft;
+}
+
+@keyframes alpha-ripple-soft {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+    border-width: 2px;
+  }
+  18% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+    border-width: 0.5px;
+  }
+}
+
+.orb-mobile-starfield::before,
+.orb-mobile-starfield::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.orb-mobile-starfield > * {
+  position: relative;
+  z-index: 1;
+}
+
+.orb-mobile-starfield::before {
+  inset: -2rem;
+  opacity: 0.9;
+  background-image:
+    radial-gradient(1px 1px at 3% 7%, rgb(178 210 255 / 0.78) 98%, transparent),
+    radial-gradient(1px 1px at 7% 34%, rgb(140 190 255 / 0.56) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 11% 71%, rgb(171 205 255 / 0.76) 98%, transparent),
+    radial-gradient(1px 1px at 15% 18%, rgb(140 190 255 / 0.68) 98%, transparent),
+    radial-gradient(1px 1px at 19% 52%, rgb(178 210 255 / 0.68) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 23% 89%, rgb(140 190 255 / 0.65) 98%, transparent),
+    radial-gradient(1px 1px at 27% 9%, rgb(178 210 255 / 0.8) 98%, transparent),
+    radial-gradient(1px 1px at 31% 39%, rgb(140 190 255 / 0.64) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 35% 67%, rgb(178 210 255 / 0.72) 98%, transparent),
+    radial-gradient(1px 1px at 39% 24%, rgb(140 190 255 / 0.7) 98%, transparent),
+    radial-gradient(1px 1px at 43% 82%, rgb(178 210 255 / 0.74) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 47% 12%, rgb(140 190 255 / 0.75) 98%, transparent),
+    radial-gradient(1px 1px at 51% 48%, rgb(178 210 255 / 0.7) 98%, transparent),
+    radial-gradient(1px 1px at 55% 73%, rgb(140 190 255 / 0.7) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 59% 29%, rgb(178 210 255 / 0.78) 98%, transparent),
+    radial-gradient(1px 1px at 63% 91%, rgb(140 190 255 / 0.66) 98%, transparent),
+    radial-gradient(1px 1px at 67% 8%, rgb(178 210 255 / 0.78) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 71% 58%, rgb(140 190 255 / 0.75) 98%, transparent),
+    radial-gradient(1px 1px at 75% 33%, rgb(178 210 255 / 0.64) 98%, transparent),
+    radial-gradient(1px 1px at 79% 84%, rgb(140 190 255 / 0.72) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 83% 16%, rgb(178 210 255 / 0.8) 98%, transparent),
+    radial-gradient(1px 1px at 87% 47%, rgb(140 190 255 / 0.65) 98%, transparent),
+    radial-gradient(1px 1px at 91% 76%, rgb(178 210 255 / 0.74) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 96% 25%, rgb(140 190 255 / 0.75) 98%, transparent),
+    radial-gradient(1px 1px at 2% 54%, rgb(183 215 255 / 0.66) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 5% 87%, rgb(151 193 255 / 0.56) 98%, transparent),
+    radial-gradient(1px 1px at 9% 4%, rgb(181 214 255 / 0.7) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 13% 93%, rgb(151 193 255 / 0.55) 98%, transparent),
+    radial-gradient(1px 1px at 17% 28%, rgb(183 215 255 / 0.58) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 21% 62%, rgb(151 193 255 / 0.58) 98%, transparent),
+    radial-gradient(1px 1px at 25% 96%, rgb(183 215 255 / 0.64) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 29% 4%, rgb(151 193 255 / 0.56) 98%, transparent),
+    radial-gradient(1px 1px at 33% 52%, rgb(183 215 255 / 0.6) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 37% 93%, rgb(151 193 255 / 0.56) 98%, transparent),
+    radial-gradient(1px 1px at 41% 5%, rgb(183 215 255 / 0.66) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 45% 35%, rgb(151 193 255 / 0.56) 98%, transparent),
+    radial-gradient(1px 1px at 49% 98%, rgb(183 215 255 / 0.62) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 53% 19%, rgb(151 193 255 / 0.57) 98%, transparent),
+    radial-gradient(1px 1px at 57% 57%, rgb(183 215 255 / 0.64) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 61% 96%, rgb(151 193 255 / 0.54) 98%, transparent),
+    radial-gradient(1px 1px at 65% 24%, rgb(183 215 255 / 0.62) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 69% 4%, rgb(151 193 255 / 0.56) 98%, transparent),
+    radial-gradient(1px 1px at 73% 93%, rgb(183 215 255 / 0.64) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 77% 44%, rgb(151 193 255 / 0.58) 98%, transparent),
+    radial-gradient(1px 1px at 81% 97%, rgb(183 215 255 / 0.62) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 85% 3%, rgb(151 193 255 / 0.56) 98%, transparent),
+    radial-gradient(1px 1px at 89% 60%, rgb(183 215 255 / 0.65) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 93% 7%, rgb(151 193 255 / 0.58) 98%, transparent),
+    radial-gradient(1px 1px at 98% 93%, rgb(183 215 255 / 0.68) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 4% 24%, rgb(186 216 255 / 0.42) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 12% 47%, rgb(186 216 255 / 0.44) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 20% 11%, rgb(186 216 255 / 0.4) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 28% 83%, rgb(186 216 255 / 0.42) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 36% 44%, rgb(186 216 255 / 0.4) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 44% 15%, rgb(186 216 255 / 0.44) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 52% 88%, rgb(186 216 255 / 0.4) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 60% 39%, rgb(186 216 255 / 0.42) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 68% 75%, rgb(186 216 255 / 0.44) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 76% 13%, rgb(186 216 255 / 0.4) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 84% 53%, rgb(186 216 255 / 0.44) 98%, transparent),
+    radial-gradient(0.7px 0.7px at 92% 34%, rgb(186 216 255 / 0.42) 98%, transparent);
+  background-repeat: no-repeat;
+  background-size:
+    cover,
+    100% 100%;
+  animation: orb-mobile-star-drift 120s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.orb-mobile-starfield::after {
+  inset: -16%;
+  opacity: 0.72;
+  background:
+    radial-gradient(
+      ellipse 27% 18% at 14% 15%,
+      rgb(0 72 204 / 0.4) 0%,
+      rgb(0 38 116 / 0.18) 48%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse 19% 15% at 7% 25%, rgb(0 48 154 / 0.33) 0%, transparent 100%),
+    radial-gradient(
+      ellipse 24% 19% at 87% 19%,
+      rgb(12 65 184 / 0.38) 0%,
+      rgb(0 32 104 / 0.14) 52%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse 18% 22% at 96% 39%, rgb(0 49 150 / 0.3) 0%, transparent 100%),
+    radial-gradient(
+      ellipse 22% 24% at 8% 72%,
+      rgb(0 57 171 / 0.36) 0%,
+      rgb(0 27 94 / 0.14) 58%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 26% 21% at 91% 79%,
+      rgb(0 61 174 / 0.35) 0%,
+      rgb(0 28 94 / 0.13) 54%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse 40% 18% at 47% 96%, rgb(0 34 116 / 0.22) 0%, transparent 100%),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 35%,
+      rgb(0 2 12 / 0.2) 75%,
+      rgb(0 1 8 / 0.72) 100%
+    );
+  filter: blur(12px) saturate(1.1);
+  animation: orb-mobile-nebula-drift 90s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.orb-mobile-starfield {
+  background-color: #01030a;
+  background-image:
+    url("/orb-mobile-galaxy.svg"),
+    radial-gradient(ellipse 76% 28% at 50% -5%, rgb(0 20 66 / 0.32), transparent 100%),
+    radial-gradient(ellipse 68% 28% at 5% 16%, rgb(0 23 71 / 0.18), transparent 100%),
+    radial-gradient(ellipse 72% 33% at 100% 47%, rgb(0 13 48 / 0.2), transparent 100%),
+    radial-gradient(ellipse 75% 31% at 50% 100%, rgb(0 21 69 / 0.2), transparent 100%),
+    radial-gradient(ellipse 100% 75% at 50% 48%, transparent 35%, rgb(0 2 11 / 0.42) 100%),
+    linear-gradient(180deg, #020614 0%, #00030c 52%, #01030b 100%);
+  background-position: center, center, center, center, center, center, center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  animation: none;
+  --orb-mobile-size: min(300px, 38dvh, calc(100vw - 96px));
+}
+
+.mobile-orb-top-space {
+  height: 6dvh;
+  max-height: 52px;
+}
+
+.mobile-orb-lower-space {
+  height: 5dvh;
+  max-height: 42px;
+}
+
+.mobile-orb-face {
+  border: 2px solid rgb(0 106 255 / 0.88);
+  box-shadow:
+    0 0 8px rgb(0 103 255 / 0.52),
+    0 0 24px rgb(0 78 255 / 0.34),
+    inset 0 0 14px rgb(0 57 180 / 0.18);
+}
+
+.mobile-orb-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-bottom: 0.75rem;
+  color: rgb(197 218 255 / 0.92);
+  font-size: clamp(0.78rem, 3.4vw, 1rem);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.mobile-orb-status-rule {
+  height: 1px;
+  flex: 1 1 auto;
+  background: linear-gradient(90deg, transparent, rgb(0 111 255 / 0.9));
+}
+
+.mobile-orb-status-rule:last-child {
+  transform: rotate(180deg);
+}
+
+.mobile-orb-conversation {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(0 82 220 / 0.82);
+  border-radius: 30px;
+  background: linear-gradient(110deg, rgb(2 10 34 / 0.8), rgb(0 7 26 / 0.58));
+  color: rgb(208 226 255 / 0.96);
+  font-size: clamp(0.85rem, 4vw, 1.15rem);
+  line-height: 1.25;
+  text-align: left;
+  box-shadow: inset 0 0 18px rgb(0 48 150 / 0.08);
+}
+
+.mobile-orb-conversation-icon {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  color: #078cff;
+  stroke-width: 1.9;
+}
+
+.mobile-orb-action-pill {
+  min-width: 0;
+  border: 1px solid rgb(0 83 225 / 0.88);
+  background: rgb(1 9 30 / 0.46);
+  color: rgb(206 224 255 / 0.95);
+  font-size: clamp(0.58rem, 2.55vw, 0.88rem);
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: inset 0 0 12px rgb(0 48 170 / 0.08);
+}
+
+.mobile-orb-nav {
+  padding-bottom: 0.2rem;
+}
+
+.mobile-orb-nav-line {
+  position: absolute;
+  top: 30px;
+  right: -0.75rem;
+  left: -0.75rem;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 99 255 / 0.74) 22%,
+    rgb(0 99 255 / 0.55) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px rgb(0 74 255 / 0.32);
+}
+
+.mobile-orb-nav-button {
+  display: flex;
+  width: 58px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(0 111 255 / 0.86);
+  border-radius: 9999px;
+  background: rgb(1 7 27 / 0.78);
+  box-shadow: inset 0 0 14px rgb(0 61 190 / 0.12);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.mobile-orb-nav-button-active {
+  width: 68px;
+  height: 68px;
+  border-color: rgb(0 101 255 / 0.96);
+  box-shadow:
+    0 0 10px rgb(0 88 255 / 0.56),
+    0 0 24px rgb(0 62 255 / 0.38),
+    inset 0 0 20px rgb(0 60 200 / 0.18);
+}
+
+.mobile-orb-nav-label {
+  color: rgb(173 203 255 / 0.9);
+  font-size: 0.78rem;
+  line-height: 1.1;
+}
+
+.mobile-orb-nav-label-active {
+  color: rgb(46 139 255 / 0.98);
+  font-weight: 600;
+  text-shadow: 0 0 8px rgb(0 93 255 / 0.72);
+}
+
+@keyframes orb-mobile-star-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-10px, 8px, 0);
+  }
+}
+
+@keyframes orb-mobile-nebula-drift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.5%, 1%, 0) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-mobile-starfield {
+    animation: none;
+  }
+  .orb-mobile-starfield::before,
+  .orb-mobile-starfield::after {
+    animation: none;
+  }
+  .orb-mobile-starfield > * {
+    position: relative;
+    z-index: 1;
+  }
+  .alpha-ripple-soft {
+    animation: none;
+    opacity: 0.16;
+  }
+}
+
+@media (max-height: 520px) {
+  .orb-mobile-starfield {
+    --orb-mobile-size: min(300px, 34dvh, calc(100vw - 96px));
+  }
+
+  .mobile-orb-top-space {
+    height: 2dvh;
+  }
+
+  .mobile-orb-lower-space {
+    height: 2dvh;
+  }
+
+  .mobile-orb-actions {
+    margin-top: 0.45rem;
+  }
+
+  .mobile-orb-conversation {
+    min-height: 54px;
+    border-radius: 24px;
+  }
+
+  .mobile-orb-conversation-icon {
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+
+  .mobile-orb-nav-button {
+    width: 48px;
+    height: 48px;
+  }
+
+  .mobile-orb-nav-button-active {
+    width: 56px;
+    height: 56px;
+  }
+
+  .mobile-orb-nav-line {
+    top: 25px;
+  }
+
+  .mobile-orb-nav-label {
+    font-size: 0.68rem;
+  }
+}
+
 @keyframes cyber-breath {
   0%,
   100% {
@@ -807,7 +1168,7 @@
    H4: 17px / 650 / 1.35 | margin: 16px 0 8px */
 .alpha-prose h1 {
   font-size: 30px;
-  line-height: 1.20;
+  line-height: 1.2;
   font-weight: 700;
   margin: 28px 0 12px;
 }
@@ -819,7 +1180,7 @@
 }
 .alpha-prose h3 {
   font-size: 20px;
-  line-height: 1.30;
+  line-height: 1.3;
   font-weight: 650;
   margin: 20px 0 8px;
 }
@@ -842,7 +1203,7 @@
   }
   .alpha-prose h3 {
     font-size: 18px;
-    line-height: 1.30;
+    line-height: 1.3;
   }
   .alpha-prose h4 {
     font-size: 17px;
@@ -871,7 +1232,7 @@
   margin: 0 0 6px 0;
   padding-left: 4px;
   font-size: 16px;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 .alpha-prose li:last-child {
   margin-bottom: 0;
@@ -943,7 +1304,9 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 .alpha-prose .alpha-diagram-pre {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
   font-size: 13px;
   line-height: 1.5;
   letter-spacing: 0.02em;
@@ -1027,7 +1390,7 @@
 /* Code */
 .alpha-prose code {
   font-size: 14px;
-  line-height: 1.50;
+  line-height: 1.5;
   padding: 2px 5px;
   border-radius: 5px;
   background: oklch(0.12 0.03 260 / 0.85);
@@ -1049,7 +1412,7 @@
   background: none;
   padding: 0;
   font-size: 14px;
-  line-height: 1.50;
+  line-height: 1.5;
   white-space: pre;
   color: oklch(0.92 0.02 240);
 }
@@ -1065,7 +1428,7 @@
   overflow-y: hidden;
   padding-bottom: 4px;
   font-size: 1.15em;
-  line-height: 1.50;
+  line-height: 1.5;
 }
 
 .alpha-prose img {
