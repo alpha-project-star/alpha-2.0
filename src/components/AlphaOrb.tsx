@@ -8,11 +8,13 @@ export function AlphaOrb({
   active,
   size = 280,
   sizeCss,
+  softRipples = false,
 }: {
   analyser: AnalyserNode | null;
   active: boolean;
   size?: number;
   sizeCss?: string;
+  softRipples?: boolean;
 }) {
   const [speaking, setSpeaking] = useState(false);
   const act = useActivity();
@@ -27,7 +29,7 @@ export function AlphaOrb({
         {[0, 1, 2, 3].map((i) => (
           <span
             key={i}
-            className="absolute inset-0 rounded-full alpha-ripple"
+            className={`absolute inset-0 rounded-full alpha-ripple ${softRipples ? "alpha-ripple-soft" : ""}`}
             style={{
               animationDelay: `${i * 1.1}s`,
               animationDuration: effectiveActive || speaking ? "3.2s" : "4.8s",
@@ -40,6 +42,7 @@ export function AlphaOrb({
         active={effectiveActive}
         speaking={speaking}
         size="100%"
+        mobilePresentation={softRipples}
         showMicroText={false}
       />
     </div>

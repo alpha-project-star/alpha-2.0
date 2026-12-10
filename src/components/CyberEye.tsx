@@ -10,12 +10,14 @@ export function CyberEye({
   active,
   speaking,
   size,
+  mobilePresentation = false,
 }: {
   analyser: AnalyserNode | null;
   active: boolean;
   speaking: boolean;
   size: number | string;
   showMicroText?: boolean;
+  mobilePresentation?: boolean;
 }) {
   const [eyeOn, setEyeOn] = useState(false);
   useEffect(() => subEyeActive(setEyeOn), []);
@@ -23,7 +25,10 @@ export function CyberEye({
   const hot = active || speaking;
 
   return (
-    <div className="relative select-none flex items-center justify-center bg-black rounded-full border border-primary/40 shadow-[0_0_15px_rgba(59,130,246,0.3)]" style={{ width: size, height: size }}>
+    <div
+      className={`relative select-none flex items-center justify-center bg-black rounded-full border border-primary/40 shadow-[0_0_15px_rgba(59,130,246,0.3)] ${mobilePresentation ? "mobile-orb-face" : ""}`}
+      style={{ width: size, height: size }}
+    >
       {/* SVG Canvas for Scanner Effect */}
       <svg viewBox="0 0 100 100" className="w-full h-full p-2">
         <defs>
@@ -37,8 +42,9 @@ export function CyberEye({
           cx="50"
           cy="50"
           r={hot ? "15" : "10"}
-          className={`fill-primary transition-all duration-300 ${hot ? "animate-pulse" : ""}`}
-          style={{ filter: "url(#neonGlow)" }}
+          fill="#0047FF"
+          className={`transition-all duration-300 ${hot ? "animate-pulse" : ""}`}
+          style={{ filter: "drop-shadow(0 0 5px #0047FF)" }}
         />
 
         {/* Scanner Blade */}

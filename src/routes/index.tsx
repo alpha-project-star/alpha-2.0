@@ -7,9 +7,11 @@ import { parseIntent } from "../lib/voice-router";
 import { sendChat } from "../lib/alpha.functions";
 import { alphaStore, uid, useAlpha } from "../lib/alpha-store";
 import {
+  Briefcase,
+  CircleHelp,
+  Clock,
   Settings as SettingsIcon,
   MessageSquare,
-  ChevronDown,
   NotebookPen,
   Wallet,
   ImageIcon,
@@ -124,7 +126,13 @@ function OrbHome() {
         const frame = await captureLiveFrame();
         if (frame) outImages = [frame];
       }
-      await alphaStore.appendChat({ id: uid(), role: "user", text: trimmed, images: outImages, ts: Date.now() });
+      await alphaStore.appendChat({
+        id: uid(),
+        role: "user",
+        text: trimmed,
+        images: outImages,
+        ts: Date.now(),
+      });
 
       if (!hasUsableBrain && outImages) {
         setStatus("No model key — opening settings");
@@ -132,7 +140,9 @@ function OrbHome() {
         return;
       }
 
-      const reply = await sendChat(alphaStore.getCompleteHistory(), { task: outImages ? "auto" : "fast" });
+      const reply = await sendChat(alphaStore.getCompleteHistory(), {
+        task: outImages ? "auto" : "fast",
+      });
       await alphaStore.appendChat({ id: uid(), role: "model", text: reply, ts: Date.now() });
       setStatus("Speaking…");
       await speakWith(reply);
@@ -143,7 +153,13 @@ function OrbHome() {
         return;
       }
       const msg = e?.message || "Error";
-      await alphaStore.appendChat({ id: uid(), role: "system", text: msg, ts: Date.now(), error: true });
+      await alphaStore.appendChat({
+        id: uid(),
+        role: "system",
+        text: msg,
+        ts: Date.now(),
+        error: true,
+      });
       setStatus(msg.slice(0, 80));
     } finally {
       thinkingRef.current = false;
@@ -189,6 +205,10 @@ function OrbHome() {
     : act.kind !== "idle" && act.kind !== "listening"
       ? activity.label(act) || status
       : status;
+  const mobileStatus =
+    micError ||
+    eyeError ||
+    (effectiveStatus === "Tap the orb to begin" ? "Tap to speak" : effectiveStatus);
 
   return (
     <>
@@ -199,130 +219,189 @@ function OrbHome() {
         right={<DesktopHomePanel status={effectiveStatus} interim={interim} />}
       />
       {/* Mobile layout */}
-      <div className="lg:hidden starfield min-h-screen flex flex-col items-center px-4 pt-10 pb-12 relative overflow-hidden">
-        <h1 className="text-xs tracking-[0.5em] text-muted-foreground mb-8">ALPHA</h1>
+      <div
+        className="lg:hidden starfield orb-mobile-starfield isolate relative flex h-[100dvh] min-h-0 w-full max-w-full flex-col items-center overflow-hidden px-3"
+        style={{
+          paddingTop: "max(env(safe-area-inset-top), 0.5rem)",
+          paddingBottom: "max(env(safe-area-inset-bottom), 0.5rem)",
+        }}
+      >
+        <div className="mobile-orb-top-space shrink-0" aria-hidden="true" />
 
-        <div onClick={toggleMic} className="cursor-pointer select-none">
-          <AlphaOrb analyser={recognizer.analyserNode} active={active || speaking} size={300} />
+        <div className="relative flex w-full min-h-0 shrink-0 items-center justify-center">
+          <div className="relative shrink-0">
+            <div onClick={toggleMic} className="cursor-pointer select-none">
+              <AlphaOrb
+                analyser={recognizer.analyserNode}
+                active={active || speaking}
+                sizeCss="var(--orb-mobile-size)"
+                softRipples
+              />
+            </div>
+            {/* Matching segmented arcs bracket the Orb with equal clearance. */}
+            <div
+              className="pointer-events-none absolute left-1/2 z-10 w-[22rem] max-w-[92vw] -translate-x-1/2"
+              style={{ top: -34 }}
+            >
+              <KittScanner
+                curved
+                mirrorY
+                state={!bgEnabled ? "off" : "idle"}
+                bars={34}
+                height={58}
+              />
+            </div>
+            <div
+              className="pointer-events-none absolute left-1/2 z-10 w-[22rem] max-w-[92vw] -translate-x-1/2"
+              style={{ top: "calc(100% - 24px)" }}
+            >
+              <KittScanner curved state={!bgEnabled ? "off" : "idle"} bars={34} height={58} />
+            </div>
+          </div>
         </div>
+        <div className="mobile-orb-lower-space shrink-0" aria-hidden="true" />
 
-        {/* Curved K.I.T.T. equalizer arc beneath the orb */}
-        <div className="mt-1 w-[22rem] max-w-[92vw] -translate-y-7 pointer-events-none">
-          <KittScanner
-            curved
-            state={!bgEnabled ? "off" : "scanning"}
-            bars={34}
-            height={58}
+        <div className="w-full max-w-md shrink-0">
+          <LiveTranscript
+            compact
+            interim={interim}
+            status={mobileStatus}
+            emptyMessage="How can I help you today?"
           />
         </div>
 
-        <LiveTranscript interim={interim} status={effectiveStatus} />
-        {micError && <div className="mt-2 text-xs text-destructive">{micError}</div>}
-        {eyeError && <div className="mt-2 text-xs text-destructive">{eyeError}</div>}
-        {eyeOn && (
-          <div className="mt-1 text-[10px] text-primary/70">
-            Eye online — try "Alpha, what do you see?"
-          </div>
-        )}
-
-        {/* Voice-first two-sided bottom dock arrangement */}
-        <div className="flex items-center justify-center gap-6 mt-6 relative z-20">
-          {/* Left down-arrow dock: Tools navigation */}
-          <div className="relative">
-            <button
-              onClick={() => {
-                setToolsOpen((v) => !v);
-                setSettingsOpen(false);
-              }}
-              aria-label="Alpha tools"
-              aria-expanded={toolsOpen}
-              className="glass rounded-full p-3.5 neon-border inline-flex items-center justify-center active:scale-95 transition"
-            >
-              <ChevronDown className={`w-5 h-5 text-primary transition-transform duration-200 ${toolsOpen ? "rotate-180" : ""}`} />
-            </button>
-            {toolsOpen && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setToolsOpen(false)} />
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mb-3 z-20 glass neon-border rounded-2xl p-2.5 grid grid-cols-3 gap-2 w-72 backdrop-blur-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
-                  {[
-                    { to: "/chat", icon: MessageSquare, label: "Chat" },
-                    { to: "/notes", icon: NotebookPen, label: "Notes" },
-                    { to: "/bills", icon: Wallet, label: "Bills" },
-                    { to: "/image", icon: ImageIcon, label: "Image" },
-                    { to: "/reminders", icon: Bell, label: "Reminders" },
-                    { to: "/plans", icon: Map, label: "Plans" },
-                    { to: "/memories", icon: Brain, label: "Memories" },
-                  ].map(({ to, icon: Icon, label }) => (
-                    <Link
-                      key={to}
-                      to={to as any}
-                      onClick={() => setToolsOpen(false)}
-                      className="flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-xl bg-background/40 hover:bg-background/60 active:scale-95 transition"
-                    >
-                      <Icon className="w-5 h-5 text-primary" />
-                      <span className="text-[10px] text-foreground/85">{label}</span>
-                    </Link>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Center: Chat button */}
+        <div className="mobile-orb-actions mt-4 grid w-full max-w-md shrink-0 grid-cols-3 gap-2">
           <Link
             to="/chat"
-            aria-label="Open chat"
-            className="glass rounded-full p-4 neon-border inline-flex active:scale-95 transition shadow-lg"
+            aria-label="Ask a question"
+            className="mobile-orb-action-pill flex min-h-12 items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-center active:scale-95 transition"
           >
-            <MessageSquare className="w-6 h-6 text-primary" />
+            <CircleHelp className="h-4 w-4 shrink-0 text-primary" />
+            <span>Ask a question</span>
           </Link>
+          <Link
+            to="/reminders"
+            aria-label="Set a reminder"
+            className="mobile-orb-action-pill flex min-h-12 items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-center active:scale-95 transition"
+          >
+            <Clock className="h-4 w-4 shrink-0 text-primary" />
+            <span>Set a reminder</span>
+          </Link>
+          <Link
+            to="/notes"
+            aria-label="Take a note"
+            className="mobile-orb-action-pill flex min-h-12 items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-center active:scale-95 transition"
+          >
+            <NotebookPen className="h-4 w-4 shrink-0 text-primary" />
+            <span>Take a note</span>
+          </Link>
+        </div>
 
-          {/* Right down-arrow dock: Settings & Eye */}
-          <div className="relative">
-            <button
-              onClick={() => {
-                setSettingsOpen((v) => !v);
-                setToolsOpen(false);
-              }}
-              aria-label="Alpha settings & controls"
-              aria-expanded={settingsOpen}
-              className="glass rounded-full p-3.5 neon-border inline-flex items-center justify-center active:scale-95 transition"
-            >
-              <ChevronDown className={`w-5 h-5 text-primary transition-transform duration-200 ${settingsOpen ? "rotate-180" : ""}`} />
-            </button>
-            {settingsOpen && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setSettingsOpen(false)} />
-                <div className="absolute bottom-full right-0 mb-3 z-20 glass neon-border rounded-2xl p-2.5 flex flex-col gap-2 min-w-[130px] backdrop-blur-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
-                  <Link
-                    to="/settings"
-                    onClick={() => setSettingsOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-background/40 hover:bg-background/60 active:scale-95 transition"
-                  >
-                    <SettingsIcon className="w-4 h-4 text-primary" />
-                    <span className="text-xs text-foreground/85">Settings</span>
-                  </Link>
+        {/* Voice-first two-sided bottom dock arrangement */}
+        <div className="mobile-orb-nav relative z-20 mt-auto flex w-full shrink-0 items-center justify-center pt-2">
+          <div className="mobile-orb-nav-line" aria-hidden="true" />
+          <div className="relative z-10 flex w-full max-w-sm items-center justify-between">
+            <div className="relative flex flex-col items-center gap-1">
+              <button
+                onClick={() => {
+                  setToolsOpen((v) => !v);
+                  setSettingsOpen(false);
+                }}
+                aria-label="Alpha tools"
+                aria-expanded={toolsOpen}
+                className="mobile-orb-nav-button"
+              >
+                <Briefcase className="h-6 w-6 text-primary" />
+              </button>
+              <span className="mobile-orb-nav-label">Tools</span>
+              {toolsOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setToolsOpen(false)} />
+                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mb-3 z-20 glass neon-border rounded-2xl p-2.5 grid grid-cols-3 gap-2 w-72 backdrop-blur-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
+                    {[
+                      { to: "/chat", icon: MessageSquare, label: "Chat" },
+                      { to: "/notes", icon: NotebookPen, label: "Notes" },
+                      { to: "/bills", icon: Wallet, label: "Bills" },
+                      { to: "/image", icon: ImageIcon, label: "Image" },
+                      { to: "/reminders", icon: Bell, label: "Reminders" },
+                      { to: "/plans", icon: Map, label: "Plans" },
+                      { to: "/memories", icon: Brain, label: "Memories" },
+                    ].map(({ to, icon: Icon, label }) => (
+                      <Link
+                        key={to}
+                        to={to as any}
+                        onClick={() => setToolsOpen(false)}
+                        className="flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-xl bg-background/40 hover:bg-background/60 active:scale-95 transition"
+                      >
+                        <Icon className="w-5 h-5 text-primary" />
+                        <span className="text-[10px] text-foreground/85">{label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
 
-                  {/* Manual Live Eye activation control inside the right dock */}
-                  <button
-                    onClick={() => toggleEye()}
-                    aria-label={eyeOn ? "Stop Live Eye" : "Enable Live Eye"}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition active:scale-95 ${
-                      eyeOn
-                        ? "bg-destructive/25 border border-destructive/60 text-destructive-foreground font-medium"
-                        : "bg-background/40 hover:bg-background/60 text-foreground/85"
-                    }`}
-                  >
-                    {eyeOn ? (
-                      <EyeOff className="w-4 h-4 text-destructive" />
-                    ) : (
-                      <Eye className="w-4 h-4 text-primary" />
-                    )}
-                    <span className="text-xs">{eyeOn ? "Stop Eye" : "Live Eye"}</span>
-                  </button>
-                </div>
-              </>
-            )}
+            {/* Center: Chat button */}
+            <div className="flex flex-col items-center gap-1">
+              <Link
+                to="/chat"
+                aria-label="Open chat"
+                className="mobile-orb-nav-button mobile-orb-nav-button-active"
+              >
+                <MessageSquare className="w-6 h-6 text-primary" />
+              </Link>
+              <span className="mobile-orb-nav-label mobile-orb-nav-label-active">Chat</span>
+            </div>
+
+            {/* Right dock: Settings & Eye */}
+            <div className="relative flex flex-col items-center gap-1">
+              <button
+                onClick={() => {
+                  setSettingsOpen((v) => !v);
+                  setToolsOpen(false);
+                }}
+                aria-label="Alpha settings & controls"
+                aria-expanded={settingsOpen}
+                className="mobile-orb-nav-button"
+              >
+                <SettingsIcon className="h-6 w-6 text-primary" />
+              </button>
+              <span className="mobile-orb-nav-label">Settings</span>
+              {settingsOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setSettingsOpen(false)} />
+                  <div className="absolute bottom-full right-0 mb-3 z-20 glass neon-border rounded-2xl p-2.5 grid grid-cols-2 gap-2 w-48 backdrop-blur-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100">
+                    <Link
+                      to="/settings"
+                      onClick={() => setSettingsOpen(false)}
+                      className="flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-xl bg-background/40 hover:bg-background/60 active:scale-95 transition"
+                    >
+                      <SettingsIcon className="w-5 h-5 text-primary" />
+                      <span className="text-[10px] text-foreground/85">Settings</span>
+                    </Link>
+
+                    {/* Manual Live Eye activation control inside the right dock */}
+                    <button
+                      onClick={() => toggleEye()}
+                      aria-label={eyeOn ? "Stop Live Eye" : "Enable Live Eye"}
+                      className={`flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-xl transition active:scale-95 ${
+                        eyeOn
+                          ? "bg-destructive/25 border border-destructive/60 text-destructive-foreground font-medium"
+                          : "bg-background/40 hover:bg-background/60 text-foreground/85"
+                      }`}
+                    >
+                      {eyeOn ? (
+                        <EyeOff className="w-5 h-5 text-destructive" />
+                      ) : (
+                        <Eye className="w-5 h-5 text-primary" />
+                      )}
+                      <span className="text-[10px]">{eyeOn ? "Stop Eye" : "Live Eye"}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
